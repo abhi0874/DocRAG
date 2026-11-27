@@ -20,6 +20,9 @@ export async function startRagAnswer(messages: RagUIMessage[], retrieved: Retrie
   if(cloud && Buffer.byteLength(JSON.stringify({messages,retrieved}))>12000) throw new Error("Public demo context limit exceeded")
   return streamText({
     ...(cloud?{maxRetries:0,maxOutputTokens:cloud.maxOutputTokens,timeout:cloud.timeoutMs}:{}),
+    // The SDK default logs provider errors, which can carry document excerpts.
+    // Stream consumers already record the sanitized terminal failure.
+    onError: () => {},
     model: CHAT_MODEL,
     instructions: ragAnswerInstructions(retrieved, version),
     ...(signal ? {abortSignal: signal} : {}),

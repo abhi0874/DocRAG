@@ -2,6 +2,15 @@ import {Pool} from 'pg'
 import {databaseConnection} from '../provider-config'
 import {elapsed,emit,type Trace} from './context'
 let pool:Pool|undefined, pending=0, failures=0
+// Preserve representative anonymous rejections in SQL. Every rejection still
+// follows the structured request log path, even after the per-worker budget.
+let windowEnd=0, anonymousRejections=0
+function rejectionBudgetAvailable(now:number){
+  if(now>=windowEnd){windowEnd=now+60000;anonymousRejections=0}
+  if(anonymousRejections>=30)return false
+  anonymousRejections++
+  return true
+}
 function metricsPool(){
   if(!pool){
     pool=new Pool({connectionString:databaseConnection(),max:2,connectionTimeoutMillis:500,idleTimeoutMillis:10000,statement_timeout:500,query_timeout:600})
@@ -12,6 +21,7 @@ function metricsPool(){
 }
 export async function persistMetric(trace:Trace,latencyMs:number):Promise<boolean> {
   const start=performance.now()
+  if(!trace.ownerId && trace.status>=400 && trace.status<500 && !rejectionBudgetAvailable(start))return false
   if(pending>=32){emit('metrics.failed',trace,{failureCount:++failures});return false}
   pending++
   try {

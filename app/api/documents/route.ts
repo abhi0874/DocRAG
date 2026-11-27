@@ -35,11 +35,10 @@ async function handlePOST(req:Request){
   try{
     if(!workspaceEnabled()) rejectDemoWrite()
     checkOrigin(req);const userId=(await principal(req))!;await requireProcessingConsent(userId, req.headers);await consumeLimit('upload',userId);release=acquireWork()
-    const {bytes,filename}=await readPdf(req)
     const cloud=demoEnabled() && workspaceEnabled()
+    const {bytes,filename}=await readPdf(req,cloud ? workspaceLimits.fileBytes : undefined)
     if(cloud) {
       await expireWorkspaceDocuments();await checkWorkspaceCapacity(userId)
-      if(bytes.length>workspaceLimits.fileBytes) throw new HttpError(413,'Hosted PDFs must be at most 2 MB')
       await consumeLimit('workspaceUploadUser',userId);await consumeLimit('workspaceUploadGlobal','global')
     }
     const {pages,totalPages}=await parsePdf(bytes)

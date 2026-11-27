@@ -37,6 +37,13 @@ combined request/disconnect signal. On disconnect, inference is aborted and SDK
 terminal frames are drained for cleanup. Only an error associated with that
 aborted signal is handled as expected teardown; unrelated errors remain failures.
 
+The generation code overrides the AI SDK's default raw error logger. The stream
+still propagates failure and the application records its sanitized category.
+PostgreSQL retains up to 30 anonymous 4xx metric writes per minute per worker.
+Excess rejections still pass through the existing structured terminal logger.
+Use the logs for investigating bursts. SQL counts can understate rejected
+traffic. Authenticated requests and server errors retain their existing behavior.
+
 ## Node runtime correction
 
 The exact original error was `AbortError: This operation was aborted` from chat

@@ -12,6 +12,7 @@ it('preserves the frozen prompt, model and SDK defaults while clarifying partial
   await startRagAnswer(messages, [{id: 1, content: 'Evidence.', pageNumber: 3, chunkIndex: 2, vectorScore: 1, keywordScore: null, rrfScore: 1/61}], 'step5-v1')
   expect(convertToModelMessages).toHaveBeenCalledWith(messages)
   expect(streamText).toHaveBeenCalledWith({
+    onError: expect.any(Function),
     model: CHAT_MODEL,
     instructions: `You are a document assistant. Answer the user's question using ONLY the numbered context excerpts provided below. Rules:
 - Cite every claim with the excerpt number in square brackets, e.g. [1] or [2][3].

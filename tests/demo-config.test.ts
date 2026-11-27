@@ -21,6 +21,7 @@ describe('cloud configuration and billing boundary',()=>{
   vi.stubEnv('DEMO_DATABASE_URL','postgresql://example.neon.tech/docrag_security_test_012345abcdef?sslmode=verify-full');expect(()=>demoDatabaseUrl()).toThrow()
   vi.stubEnv('DEMO_DATABASE_URL','postgresql://127.0.0.1:55433/docrag_security_test_012345abcdef');vi.stubEnv('DOCRAG_WORKSPACE_TEST_DATABASE','false');expect(()=>demoDatabaseUrl()).toThrow()
  })
+ it('rejects duplicate TLS settings',()=>{enable();vi.stubEnv('DEMO_DATABASE_URL','postgresql://example.neon.tech/docrag_demo_gemini_v1?sslmode=verify-full&sslmode=verify-full');expect(()=>demoDatabaseUrl()).toThrow()})
  it('rejects remote unverified TLS',()=>{enable();vi.stubEnv('DEMO_DATABASE_URL','postgresql://example.neon.tech/docrag_demo_gemini_v1?sslmode=require');expect(()=>demoDatabaseUrl()).toThrow()})
  it('accepts verified TLS and exact dedicated database',()=>{enable();vi.stubEnv('DEMO_DATABASE_URL','postgresql://example.neon.tech/docrag_demo_gemini_v1?sslmode=verify-full');expect(demoDatabaseUrl()).toContain('verify-full')})
  it('rejects foreign 768-dimensional vectors',()=>{expect(()=>normalizeDemoEmbedding(Array(768).fill(1))).toThrow()})

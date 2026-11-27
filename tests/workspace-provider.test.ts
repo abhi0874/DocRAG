@@ -22,3 +22,24 @@ it('sends the actual grounded request and preserves provider truncation metadata
  expect(parts.some(p=>p.type==='finish'&&p.finishReason==='length')).toBe(true)
  expect(await result.totalUsage).toMatchObject({outputTokens:1024,outputTokenDetails:{reasoningTokens:1000,textTokens:24}})
 })
+
+it('propagates provider failure without logging the request body', async () => {
+  vi.resetModules()
+  for (const [key,value] of Object.entries({
+    DOCRAG_DEPLOYMENT:'recruiter-demo', AI_PROVIDER:'gemini',
+    DOCRAG_GEMINI_BILLING_CONFIRMED:'no-linked-account',
+    DEMO_DATABASE_URL:'postgresql://127.0.0.1:55432/docrag_demo_gemini_v1',
+    GEMINI_API_KEY:'synthetic-test-key-not-a-credential',
+    RESPONSE_CACHE_ENABLED:'false', RERANKER_ENABLED:'false',
+  })) vi.stubEnv(key,value)
+  const errorLog=vi.spyOn(console,'error').mockImplementation(()=>{})
+  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({error:{message:'fixture failure'}},{status:400})))
+  try {
+    const {startRagAnswer}=await import('../lib/rag-answer')
+    const answer=await startRagAnswer([{id:'q',role:'user',parts:[{type:'text',text:'Synthetic question'}]}],[])
+    const types=[]
+    for await (const part of answer.stream) types.push(part.type)
+    expect(types).toContain('error')
+    expect(errorLog).not.toHaveBeenCalled()
+  } finally {errorLog.mockRestore()}
+})

@@ -70,6 +70,11 @@ describe('upload and resource boundaries',()=>{
     await expect(readPdf(upload(new TextEncoder().encode('%PDF-1.4'),'public.pdf','text/plain'))).rejects.toMatchObject({status:415})
     await expect(readPdf(upload(new TextEncoder().encode('<script>')))).rejects.toMatchObject({status:415})
   })
+  it('applies the workspace limit before multipart parsing and checks the decoded file',async()=>{
+    await expect(readPdf(new Request('https://app.example',{method:'POST',headers:{'Content-Type':'multipart/form-data; boundary=x','Content-Length':'65545'},body:'x'}),8)).rejects.toMatchObject({status:413})
+    await expect(readPdf(upload(new TextEncoder().encode('%PDF-1.4x')),8)).rejects.toMatchObject({status:413})
+    await expect(readPdf(upload(new TextEncoder().encode('%PDF-1.4')),8)).resolves.toHaveProperty('bytes')
+  })
   it('checks the multipart body cap before parsing',async()=>{
     await expect(readPdf(new Request('https://app.example',{method:'POST',headers:{'Content-Type':'multipart/form-data; boundary=x','Content-Length':String(MAX_PDF+65537)},body:'x'}))).rejects.toMatchObject({status:413})
   })
