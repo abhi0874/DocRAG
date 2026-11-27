@@ -20,6 +20,7 @@ import psycopg
 from psycopg import sql
 
 from eval.chunking_experiments import experiment_url
+from scripts.benchmark_archive import archive
 from scripts.common import ROOT
 from scripts.native_db import DATA, owned_cluster
 from scripts.security_http import pdf
@@ -525,6 +526,7 @@ def main():
                 (ROOT / "eval/golden_set.jsonl").read_bytes()
             ).hexdigest()
             output.write_text(json.dumps(result, indent=2) + "\n")
+            archive(output)
 
 
 if __name__ == "__main__":

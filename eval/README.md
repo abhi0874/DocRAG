@@ -1,5 +1,8 @@
 # Measuring DocRAG
 
+For current benchmark commands, compact receipts and retention, see the
+[benchmark storage guide](../docs/BENCHMARK_STORAGE.md).
+
 Evaluation means measuring a fixed set of questions against known evidence. The
 golden set contains 100 AI-authored candidates confirmed by the user in chat:
 60 easy, 20 multi-hop and 20 deliberately unanswerable questions. Each website

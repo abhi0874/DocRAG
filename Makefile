@@ -36,6 +36,7 @@ db-query:
 	$(PYTHON) scripts/db_query.py "SELECT extname FROM pg_extension WHERE extname = 'vector'"
 eval:
 	$(PYTHON) -m eval.run_eval --golden eval/golden_set.jsonl --out $(EVAL_LATEST)
+	$(PYTHON) -m scripts.benchmark_archive $(EVAL_LATEST)
 eval-gate:
 	$(PYTHON) -m eval.check_regression --baseline $(EVAL_BASELINE) --current $(EVAL_LATEST)
 load:

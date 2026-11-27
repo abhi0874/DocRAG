@@ -33,3 +33,7 @@ next-env.d.ts
 .local/
 
 eval/results/latest-local-ollama.json
+
+# New raw benchmark evidence stays local. Historical tracked paths remain versioned.
+/eval/results/**
+/loadtest/*.json
