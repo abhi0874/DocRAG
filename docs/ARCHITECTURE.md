@@ -15,7 +15,7 @@ The shared answer pipeline streams through observability and citation validation
 Invalid answers cannot enter the existing optional public cache; private/history
 responses bypass it. Reranking and public caching default OFF.
 
-## Public cloud preparation
+## Hosted workspace
 
 `DOCRAG_DEPLOYMENT=recruiter-demo` selects the stricter profile. Provider/model and
 database configuration are validated. The profile requires explicit Gemini,
@@ -24,12 +24,13 @@ versioned database and separate 1,536-dimensional Gemini vectors. The database
 metadata must match before retrieval. Cloud code never redirects to local Ollama
 or a paid model as a fallback.
 
-The server validates public-document hashes and approved one-message questions
-before allocating provider quota. Browser-supplied metadata cannot opt private
-content into public processing. Upload/evaluation POSTs are blocked in this profile.
-The UI exposes only reviewed questions, source citations, cancellation and safe
-errors. Better Auth and private ownership remain intact for local operation;
-public demo access does not grant administrative permissions.
+With `DOCRAG_WORKSPACE_ENABLED=true`, guests can ask free-form questions about the
+public corpus after reviewing the processing conditions. Signed-in users can
+upload eligible PDFs and ask questions across their selected documents. The
+server checks the account's processing permission, enforces quotas, and derives
+private document access from the authenticated session. Each citation refers
+back to an authorized excerpt and page. The earlier sample-only profile remains
+available when the workspace rollout flag is disabled.
 
 Quota counters live in PostgreSQL across workers. Generation uses the existing
 SDK stream and validation stages, bounded context/output/time and zero retries.
@@ -38,6 +39,7 @@ The source public corpus and Ollama vectors remain unchanged; new cloud vectors
 are stored only in `docrag_demo_gemini_v1`. The bootstrap does not create remote
 resources or overwrite nonempty databases.
 
-Gemini Live's WebSocket session model is deferred; it is unnecessary for the
-current text/citation interface. Deployment remains unperformed. See DEPLOYMENT.md
-for limits, privacy, environment, persistence, recovery and remaining verification.
+The deployed workspace uses the text streaming API. See the [live acceptance
+record](publication/WORKSPACE_RELEASE.md) for end-to-end checks and the
+[local qualification](../docker/qualification/QUALIFICATION.md) for the
+candidate runtime and outstanding security gates.

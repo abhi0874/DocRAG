@@ -1,5 +1,7 @@
 # DocRAG publication evidence — 13–14 November 2026
 
+> This record covers the original sample-question demo. For the deployed personal-document workspace, see [workspace release and live acceptance](publication/WORKSPACE_RELEASE.md).
+
 Public demo: **https://docrag-demo.onrender.com/**. Choose one of the public sample
 questions and open a cited source. No recruiter account, key or local setup is
 needed. Free cold starts and shared quotas apply; this is not an availability SLA.

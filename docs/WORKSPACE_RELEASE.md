@@ -1,5 +1,7 @@
 # Account workspace release — in progress
 
+> Historical development checkpoint. The subsequent [production release](publication/WORKSPACE_RELEASE.md) records the live result.
+
 Conditional GitHub/Render publication is now authorized after all release gates
 pass. The [fresh publication gate](gemini-repair/PUBLICATION_GATE.md) remains
 **BLOCKED** by the high picomatch advisory. No push or deployment attempted.

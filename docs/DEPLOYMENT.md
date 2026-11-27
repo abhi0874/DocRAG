@@ -1,5 +1,7 @@
 # DocRAG deployment and operation
 
+> The configuration below documents the original sample-only deployment. For the current personal workspace, use the [architecture](ARCHITECTURE.md) and [workspace release record](publication/WORKSPACE_RELEASE.md). The [qualification report](../docker/qualification/QUALIFICATION.md) covers local candidate requirements.
+
 The separately authorized public demo is live at
 [docrag-demo.onrender.com](https://docrag-demo.onrender.com/). Render Free Docker
 and Neon Free passed production verification; hosted CI passed on baseline d128e82.

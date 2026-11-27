@@ -38,6 +38,19 @@ existing compressed copy. For specialist or partial reports with another schema,
 keep their original format and use `shasum -a 256`; do not describe them as a
 completed standard benchmark.
 
+## Reproduce the grounding benchmark
+
+For a new local run on the prepared 162-passage benchmark database, use an unused output path and the original experiment settings:
+
+```sh
+AI_PROVIDER=ollama .venv/bin/python -m eval.run_eval \
+  --golden eval/golden_set.jsonl --out .local/portfolio-eval/run-01.json \
+  --chunking-experiment heading-1400-280 --retrieval-experiment control \
+  --reranking-experiment control --prompting-experiment step5-v1
+```
+
+Retain the raw result, source revision and fresh/cache counts. Validate its provenance before comparing it with a historical run. The [grounding repair record](gemini-repair/GROUNDING_REPAIR.md) identifies the measured revision, raw output and verified result. The [cross-version verifier](gemini-repair/CROSS_VERSION_COMPARISON.md) checks the committed artifacts and the numerical gates. Keep a new run separate from those historical files.
+
 ## Promotion and retention
 
 New raw files under the two historical result paths are ignored. For a release

@@ -55,6 +55,25 @@ PY
 password over an initialized volume. A password mismatch requires restoring the
 original private configuration, not deleting the volume.
 
+## Personal workspace on Compose
+
+For a new local workspace, first prepare the private Compose environment above and verify that Ollama 0.40.9 and both pinned models are reachable from the container. An empty database is sufficient to upload your first document. The migration service creates the 768-dimensional base schema and applies the ordered Drizzle migrations before the app starts.
+
+Create `.local/workspace-compose.yaml` with this override:
+
+```yaml
+services:
+  app:
+    environment:
+      DOCRAG_WORKSPACE_ENABLED: "true"
+```
+
+```sh
+docker compose --env-file .local/step9-compose.env -f compose.yaml -f .local/workspace-compose.yaml up --build -d
+```
+
+Open `http://127.0.0.1:8010`, register and upload a short PDF. Use the same Compose files when managing this workspace. The commands below describe the default operator-managed verification profile.
+
 ## Build, start, verify and stop
 
 ```sh

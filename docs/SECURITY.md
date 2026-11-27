@@ -1,7 +1,7 @@
 # Authentication and security
 
 DocRAG uses **Better Auth 1.7.15**, its Drizzle PostgreSQL adapter and its established
-scrypt password hashing. This is free, works with Next.js 16.4.4/React 19 and does
+scrypt password hashing. This is free, works with the pinned Next.js 16.4.5 and React 19 and does
 not require a hosted identity service. Compatibility was checked against the
 installed package's peer dependencies and [official Next.js integration](https://better-auth.com/docs/integrations/next).
 The personal workspace (`DOCRAG_WORKSPACE_ENABLED=true`) offers public registration

@@ -1,14 +1,8 @@
 # DocRAG technical handoff
 
-Read [CURRENT_STATUS](CURRENT_STATUS.md) first and the [command contract](COMMAND_CONTRACT.md)
-for actual operation. Steps0–12 are locally complete. The separately authorized
-publication deployed https://docrag-demo.onrender.com/ on Render Free with Neon Free
-and the unbilled Gemini project. See [PUBLICATION_STATUS](PUBLICATION_STATUS.md)
-for53 production checks, actual hosted CI and cost/rollback evidence. Historical
-completion records remain preserved. Additional resource/billing changes are not
-authorized by this handoff.
+Start with [current status](CURRENT_STATUS.md) and the [command contract](COMMAND_CONTRACT.md). Render runs `732f3fc`. The [workspace release](publication/WORKSPACE_RELEASE.md) records its production checks. The newer [qualification report](../docker/qualification/QUALIFICATION.md) identifies the local AMD64 candidate and remaining release gates.
 
-## Current local frontend redesign
+## Historical frontend redesign handoff
 
 MONO / GLASS is locally complete on top of publication baseline `b40319c`; it is
 not deployed. Read [ui-redesign/ACCEPTANCE](ui-redesign/ACCEPTANCE.md) for browser

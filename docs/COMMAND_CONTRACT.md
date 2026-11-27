@@ -1,10 +1,12 @@
-> Current task: MONO / GLASS local frontend redesign. No push or redeployment is
+> For the deployed revision and local candidate, see [current status](CURRENT_STATUS.md). The native setup commands below retain their Node 24.22.1 pin. The [qualification build](../docker/qualification/QUALIFICATION.md) uses a separate toolchain.
+
+> Historical scope (16 November): MONO / GLASS local frontend redesign. No push or redeployment is
 > authorized by this task. See ui-redesign/ACCEPTANCE.md and VERIFICATION.md for
 > exact final commands, scopes and evidence. The publication authorization below
 > describes the completed November 13–14 phase; it does not authorize publishing
 > this redesign. Keep Node 24.22.1 and pnpm 11.25.0.
 
-> Current precedence: the separate zero-cost publication phase is explicitly authorized.
+> Historical publication scope (13–14 November): the separate zero-cost publication phase was explicitly authorized.
 > See PUBLICATION_STATUS.md for publication commands and actual receipts. Stage-specific permissions
 > below are historical unless explicitly incorporated by the latest task. Use
 > Node **24.22.1**, pnpm **11.25.0**, native DocRAG PostgreSQL **55433**;
