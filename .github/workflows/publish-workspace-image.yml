@@ -1,8 +1,6 @@
 name: Publish approved DocRAG image
 on:
-  push:
-    branches: [feat/production-rag]
-    paths: [.github/workflows/publish-workspace-image.yml]
+  workflow_call:
 
 permissions: {}
 
@@ -27,24 +25,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify publication input and wait for hosted CI
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify qualification scope
         run: |
           set -euo pipefail
           git merge-base --is-ancestor "$SOURCE" "$QUALIFICATION"
           git merge-base --is-ancestor "$QUALIFICATION" "$GITHUB_SHA"
-          git diff --exit-code "$QUALIFICATION" "$GITHUB_SHA" -- . ':!.github/workflows/publish-workspace-image.yml'
-          for attempt in $(seq 1 72); do
-            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[0].conclusion // empty')
-            case "$conclusion" in
-              success) exit 0 ;;
-              '') sleep 15 ;;
-              *) echo "Hosted CI concluded $conclusion"; exit 1 ;;
-            esac
-          done
-          echo 'Timed out waiting for hosted CI'
-          exit 1
+          git diff --exit-code "$QUALIFICATION" "$GITHUB_SHA" -- . \
+            ':!.github/workflows/ci.yml' \
+            ':!.github/workflows/publish-workspace-image.yml' \
+            ':!.github/workflows/security-maintenance.yml'
       - name: Download and verify the draft OCI archive
         env:
           GH_TOKEN: ${{ github.token }}

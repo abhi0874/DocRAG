@@ -1,0 +1,20 @@
+# This branch's manual release entry point. The scheduled monitor lives on main.
+name: Qualify and publish the patched DocRAG image
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    if: github.repository == 'abhi0874/DocRAG' && github.ref == 'refs/heads/feat/production-rag'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: verify
+    permissions:
+      actions: read
+      contents: write
+      packages: write
+    uses: ./.github/workflows/publish-workspace-image.yml
