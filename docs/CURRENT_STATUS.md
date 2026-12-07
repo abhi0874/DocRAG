@@ -1,6 +1,6 @@
 # DocRAG status · 8 December 2026
 
-Render serves the personal document workspace at `732f3fc`. Its [release record](publication/WORKSPACE_RELEASE.md) covers sign-up, uploads, Gemini Q&A and two-account isolation. The [local qualification](../docker/qualification/QUALIFICATION.md) now records a signed OpenSSL 3.5.10 candidate, the fresh image scan, 17 fresh HTTP checks and the prior 802 passing tests. Hosted CI, publication and production acceptance are pending. The dated entries below describe earlier releases and decisions.
+Render serves the personal document workspace from application `390096d` on the patched AMD64 image. The [qualification record](../docker/qualification/QUALIFICATION.md) covers signed packages, the uploaded digest, 802 passing hosted tests, and 28 live checks. The earlier [workspace release](publication/WORKSPACE_RELEASE.md) and the dated entries below are historical.
 
 ## Historical workspace UI candidate — 18 November 2026
 

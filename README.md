@@ -96,6 +96,4 @@ To collect a new measurement with the same chunking, retrieval, reranking and pr
 
 ## Release status · 8 December 2026
 
-**Public demo:** Render serves application `732f3fc`. Its release acceptance passed 29 live checks, including real Gemini Q&A, page citations, follow-ups, isolation and deletion. The 7 December maintenance run detected three High package findings in the deployed image. [Deployed image and acceptance](docs/publication/WORKSPACE_RELEASE.md) · [Maintenance run](https://github.com/abhi0874/DocRAG/actions/runs/47875361012)
-
-**Local candidate:** The Linux/AMD64 image runs as UID `65532` with Node **24.22.3**, OpenSSL **3.5.10** and shared Zstandard **1.6.0**. The signed package, linkage, scan and local HTTP checks passed. Hosted CI, image publication and production acceptance are pending. [Candidate digest and release gates](docker/qualification/QUALIFICATION.md)
+**Public demo:** The existing Render Free service runs application `390096d` with the patched Linux/AMD64 runtime. The image runs as UID `65532` with Node **24.22.3**, OpenSSL **3.5.10** and shared Zstandard **1.6.0**. Hosted CI passed 802 tests and the production build. All 28 live checks passed, including registration, PDF indexing, Gemini streaming, page citations and two-account isolation. [Live deployment](https://dashboard.render.com/web/srv-dbrf4l0u01pc73b2dneg/deploys/dep-dcbgq77f3r2c73864ut0) · [Hosted CI and registry publication](https://github.com/abhi0874/DocRAG/actions/runs/47901891919) · [Release evidence](docker/qualification/QUALIFICATION.md)

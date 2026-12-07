@@ -18,7 +18,13 @@ glibc exceptions for the deployed image do not apply to this candidate.
 | Linkage and privilege | Node `24.22.3` running as UID `65532` loaded `libssl.so.3` and `libcrypto.so.3` and reported OpenSSL `3.5.10`. Shared `libzstd.so.1.6.0` passed a round trip. |
 | Runtime scan | Trivy 0.76.2 with its 7 December database reported zero Critical, High, Medium, Low and Unknown vulnerabilities and zero secret findings in this candidate. Before updating the BusyBox packages it reported three High inventory entries for the same CVE. |
 | Runtime tests | 17 HTTP checks passed on the patched image with isolated pgvector, including two-account authorization, session revocation, health and readiness. Migration repeatability passed. The 802 tests, Turbopack build and saved benchmark gates below are evidence from November using the same app bundle. |
-| Hosted release | Pending. Render continues to serve `732f3fc`. The scheduled 7 December findings gate reported two OpenSSL High findings and one Zstandard High finding against that image. Hosted CI, immutable publication, production acceptance and repointing the scanner to the deployed replacement require a separate release. [7 December run](https://github.com/abhi0874/DocRAG/actions/runs/47875361012) |
+| Hosted release | PASS. GitHub ran 233 Python tests, 569 TypeScript tests, the production build, SQL isolation checks, and negative controls before publishing the exact index and AMD64 digest to GHCR. Render deployment `dep-dcbgq77f3r2c73864ut0` marked that runtime digest Live on the existing Free service. All 28 production checks passed with synthetic accounts and a non-confidential PDF. The checks covered health, readiness, account consent, sign-in, upload/indexing, a streamed answer with a valid citation, cross-account isolation and cleanup. [GitHub release run](https://github.com/abhi0874/DocRAG/actions/runs/47901891919) · [Render deployment](https://dashboard.render.com/web/srv-dbrf4l0u01pc73b2dneg/deploys/dep-dcbgq77f3r2c73864ut0) |
+
+The maintenance workflow on `main` now targets this exact running image and
+matching application source. The existing weekly scan and failure reporting
+remain active. The deadline reminder for the previous image was removed from
+the schedule. Its image-specific approval is retained in the historical record.
+[Updated monitoring run](https://github.com/abhi0874/DocRAG/actions/runs/47903892990)
 
 Use the assembly commands below with the **current** checked-in APK lock,
 `APKS` pointing to `~/security-audit-skill/DocRAG/qualification-openssl-20261208/apks/`,
