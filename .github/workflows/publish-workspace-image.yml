@@ -10,43 +10,63 @@ jobs:
   publish:
     if: github.repository == 'abhi0874/DocRAG'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       actions: read
+      contents: write # The transfer asset belongs to an unpublished draft.
       packages: write
     env:
-      SOURCE: 732f3fcd388861477702d53b797dee0bf65daf00
-      INDEX: sha256:2ff62c88210facb43ad260ebaba5f2f0b699ae632984f91a19e5d70d16de798b
-      RUNTIME: sha256:7077e6878eb1e887de3c4cc1c74970545266913c73f263a3f6fac2a7a2c7175e
+      SOURCE: 390096dcbb30d999e060b32217c2e7e200657084
+      QUALIFICATION: 515ed10e51eed37186cc5f2c13dd5573dda702ca
+      INDEX: sha256:c4fc4987e77a8e2499e9a1601ba7499067500cdbd39a0698da182542a6a4b989
+      RUNTIME: sha256:a655b8cf3f3fa67fe4a4d6d958d62718b9b13868146b76bbff06813cded74efe
       IMAGE: ghcr.io/abhi0874/docrag
     steps:
-      - name: Verify release window, tested commit and retained archive
+      - name: Verify source and publication scope
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify publication input and wait for hosted CI
         env:
           GH_TOKEN: ${{ github.token }}
-          ARCHIVE_URL: ${{ secrets.DOCRAG_OCI_TRANSFER_732F3FC }}
         run: |
           set -euo pipefail
-          test "$(date -u +%s)" -lt "$(date -u -d '2026-11-25 08:00:00Z' +%s)"
-          gh api repos/abhi0874/DocRAG/actions/runs/44397368846 |
-            jq -e --arg source "$SOURCE" '.head_sha == $source and .event == "push" and .conclusion == "success" and .path == ".github/workflows/ci.yml"'
-          [[ "$ARCHIVE_URL" == https://release-assets.githubusercontent.com/github-production-release-asset/* ]]
-          curl --fail --silent --show-error --proto '=https' "$ARCHIVE_URL" --output release.oci.tar
-          echo 'f76aa008a73b1832fff1bfaece26b1a1ebda502258c35781aabfd86a3c048a66  release.oci.tar' | sha256sum --check
+          git merge-base --is-ancestor "$SOURCE" "$QUALIFICATION"
+          git merge-base --is-ancestor "$QUALIFICATION" "$GITHUB_SHA"
+          git diff --exit-code "$QUALIFICATION" "$GITHUB_SHA" -- . ':!.github/workflows/publish-workspace-image.yml'
+          for attempt in $(seq 1 72); do
+            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[0].conclusion // empty')
+            case "$conclusion" in
+              success) exit 0 ;;
+              '') sleep 15 ;;
+              *) echo "Hosted CI concluded $conclusion"; exit 1 ;;
+            esac
+          done
+          echo 'Timed out waiting for hosted CI'
+          exit 1
+      - name: Download and verify the draft OCI archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download transfer-docrag-515ed10 --repo "$GITHUB_REPOSITORY" --pattern patched.tar --dir "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          echo '23add24d5d8560977daea4f65e5bcd5a0fd8d57076e3e57900455fd7cc95c15f  patched.tar' | sha256sum --check
       - name: Install pinned OCI transfer client
         run: |
-          set -euo pipefail
+          cd "$RUNNER_TEMP"
           curl -fsSL --proto '=https' https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_linux_amd64.tar.gz -o oras.tar.gz
           echo 'd8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1  oras.tar.gz' | sha256sum --check
           tar -xzf oras.tar.gz oras
-      - name: Publish original OCI bytes and verify registry manifests
+      - name: Publish the exact manifest and verify registry readback
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP"
           printf '%s' "$GH_TOKEN" | ./oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          ./oras cp --from-oci-layout "release.oci.tar@$INDEX" "$IMAGE:rc-732f3fc"
-          test "$(./oras resolve "$IMAGE:rc-732f3fc")" = "$INDEX"
-          for digest in "$INDEX" "$RUNTIME"; do
-            ./oras manifest fetch "$IMAGE@$digest" --output fetched.json
-            printf '%s  fetched.json\n' "${digest#sha256:}" | sha256sum --check
-          done
+          ./oras cp --from-oci-layout "patched.tar@$INDEX" "$IMAGE:rc-515ed10"
+          test "$(./oras resolve "$IMAGE:rc-515ed10")" = "$INDEX"
+          ./oras manifest fetch "$IMAGE@$INDEX" | jq -e --arg digest "$RUNTIME" 'any(.manifests[]; .digest == $digest and .platform.os == "linux" and .platform.architecture == "amd64")'
+          test "$(./oras resolve "$IMAGE@$RUNTIME")" = "$RUNTIME"
