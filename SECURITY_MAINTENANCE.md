@@ -1,6 +1,6 @@
 # DocRAG security maintenance
 
-## Current owner approval
+## Historical approval for image `732f3fc`
 
 Recorded on 22 November 2026. The owner supplied the following decision for Render service `srv-dbrf4l0u01pc73b2dneg`. Its deadline is **25 December 2026, 08:00 UTC**.
 
@@ -8,10 +8,18 @@ Recorded on 22 November 2026. The owner supplied the following decision for Rend
 
 This supersedes the November deadline for this image alone. The OpenSSL finding remains open for separate review. [Prior approval](https://github.com/abhi0874/DocRAG/blob/efb913d/docs/security/proposals/docrag-732f3fc/OWNER_ACCEPTANCE.json) · [November reminder](https://github.com/abhi0874/DocRAG/issues/3) · [Security scan finding](https://github.com/abhi0874/DocRAG/issues/4)
 
+## Current monitoring
+
+The weekly workflow scans the immutable AMD64 image deployed to the existing
+Render service and the matching application lockfile. Consult the release
+qualification for the active image and the vendor fixes. The earlier glibc
+approval above applies solely to the withdrawn image and grants no approval to
+roll back to it.
+
 ## What to watch
 
 - Open **Security and quality** on GitHub for Dependabot and secret alerts. Security updates create reviewable PRs for supported default-branch dependencies. The scheduled workflow separately checks the deployed release because the default branch contains older application code. Production uses a pinned image and manual promotion.
-- **Actions → Production security maintenance** scans the pinned GHCR image and the release lockfiles weekly. Reports retain all reported severities for 30 days. High/critical findings or a scan failure produce an assigned GitHub issue. A small daily check opens a deadline issue within seven days of expiry. Check personal GitHub notification delivery for assigned issues, failed workflows and vulnerability alerts. GitHub schedules can be delayed or disabled after inactivity. Keep a separate calendar reminder for the exact withdrawal time.
+- **Actions → Production security maintenance** scans the pinned GHCR image and the application lockfiles weekly. Reports retain all severities for 30 days. A High or Critical finding or a scan failure opens an assigned issue if one is needed. An existing issue remains available for triage and the workflow still surfaces failures and attaches any available reports. GitHub schedules can be delayed or disabled after inactivity.
 - Once a month check the last successful execution of the scanner, open issues and alerts, Render restarts/memory/latency, and both public endpoints (`/api/health` and `/api/ready`). Also verify the image and source pins against Render after **every** release. A red findings gate with usable reports requires triage. A missing or failed scan means visibility is impaired.
 - Immediately investigate secret alerts, critical/high findings, credible reachability, abnormal restarts, or lost monitoring. Rotate any exposed credential at its issuer. Use private security channels for secrets and sensitive evidence.
 
@@ -23,6 +31,6 @@ Debian still lists both glibc issues as vulnerable on Trixie. Memory pressure or
 
 ## Patch or withdraw
 
-1. Check the vendor fix against the exact runtime package, supported distroless base and Node 24.22.1. Build and scan a new immutable image, verify non-root execution, run applicable unit, security and isolation checks, and require passing hosted CI. Record the digest and a fresh decision for any residual risk.
-2. After approved promotion, check health, readiness and Render logs. Use two synthetic accounts and a short non-confidential PDF to verify registration, indexing, real streamed Gemini Q&A, page citations, follow-up, refusal, isolation, deletion and sign-out. Check mobile layout, themes and glass controls. Remove test data. Update the workflow pins, expiry and evidence.
+1. Check the vendor fix against the exact runtime package, supported base and Node runtime. Build and scan a new immutable image, verify non-root execution, run applicable unit, security and isolation checks, and require passing hosted CI. Record the digest and a fresh decision for any residual risk.
+2. After approved promotion, check health, readiness and Render logs. Use two synthetic accounts and a short non-confidential PDF to verify registration, indexing, real streamed Gemini Q&A, page citations, follow-up, refusal, isolation, deletion and sign-out. Check mobile layout, themes and glass controls. Remove test data. Update the workflow image and source pins and record the deployment evidence.
 3. On expiry, supported fix for an accepted risk, incident, credible exposure, scope drift or lost monitoring, withdraw under the approval. In Render open **docrag-demo → Settings → Suspend Web Service**. Verify external requests no longer reach the application. Preserve Neon, configuration and both registry digests. Roll back only to a separately authorized image that resolves the trigger. Earlier images retain their original 25 November 2026 deadline. [Release and rollback details](https://github.com/abhi0874/DocRAG/blob/feat/production-rag/docs/publication/WORKSPACE_RELEASE.md)
