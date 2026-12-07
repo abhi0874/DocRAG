@@ -1,4 +1,32 @@
-# Linux/AMD64 release qualification · 27 November 2026
+# Linux/AMD64 release qualification
+
+## Signed runtime update · 8 December 2026
+
+The patched local candidate uses the verified `390096d` app bundle and the
+current Apache-licensed OpenSSL packages from Alpine 3.23. Alpine's signed
+AMD64 package index and all five updated APK signatures verified against the
+pinned base's signing keys. OpenSSL 3.5.10 includes the upstream fixes for
+CVE-2026-107494 and CVE-2026-124709. The runtime uses musl, so the two
+glibc exceptions for the deployed image do not apply to this candidate.
+[OpenSSL release notes](https://openssl-library.org/news/openssl-3.5-notes/index.html) ·
+[Alpine libssl3 package](https://pkgs.alpinelinux.org/package/v3.23/main/x86_64/libssl3)
+
+| Gate | Evidence |
+| --- | --- |
+| Signed packages | `libssl3 3.5.10-r0`, `libcrypto3 3.5.10-r0`, and BusyBox, busybox-binsh and ssl_client at `1.37.0-r31`. The BusyBox update closes CVE-2026-140044 in the retained package inventory. The final filesystem has no BusyBox executable, shell or ssl_client. |
+| AMD64 image | `sha256:a655b8cf3f3fa67fe4a4d6d958d62718b9b13868146b76bbff06813cded74efe`. Two uncached offline assemblies produced the same runtime manifest. The index for the first assembly, including its attestation, is `sha256:c4fc4987e77a8e2499e9a1601ba7499067500cdbd39a0698da182542a6a4b989`. |
+| Linkage and privilege | Node `24.22.3` running as UID `65532` loaded `libssl.so.3` and `libcrypto.so.3` and reported OpenSSL `3.5.10`. Shared `libzstd.so.1.6.0` passed a round trip. |
+| Runtime scan | Trivy 0.76.2 with its 7 December database reported zero Critical, High, Medium, Low and Unknown vulnerabilities and zero secret findings in this candidate. Before updating the BusyBox packages it reported three High inventory entries for the same CVE. |
+| Runtime tests | 17 HTTP checks passed on the patched image with isolated pgvector, including two-account authorization, session revocation, health and readiness. Migration repeatability passed. The 802 tests, Turbopack build and saved benchmark gates below are evidence from November using the same app bundle. |
+| Hosted release | Pending. Render continues to serve `732f3fc`. The scheduled 7 December findings gate reported two OpenSSL High findings and one Zstandard High finding against that image. Hosted CI, immutable publication, production acceptance and repointing the scanner to the deployed replacement require a separate release. [7 December run](https://github.com/abhi0874/DocRAG/actions/runs/47875361012) |
+
+Use the assembly commands below with the **current** checked-in APK lock,
+`APKS` pointing to `~/security-audit-skill/DocRAG/qualification-openssl-20261208/apks/`,
+and the same retained `app.tar`. The current local tag uses
+`docrag-local-qualification:20261208-patched`. Use the recipe at `38eae4c`
+with the November APK copies to reproduce the historical digest.
+
+## Historical qualification · 27 November 2026
 
 **Release gate failed.** The local candidate fixes the Node Zstandard finding. Its OpenSSL library still includes two upstream QUIC availability findings. The root Dockerfile and the active Render release use the earlier runtime. Promotion requires a new qualification of the replacement image.
 

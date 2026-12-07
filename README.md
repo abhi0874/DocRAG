@@ -94,8 +94,8 @@ chmod 600 .env
 
 To collect a new measurement with the same chunking, retrieval, reranking and prompt settings, follow the [grounding benchmark recipe](docs/BENCHMARK_STORAGE.md#reproduce-the-grounding-benchmark). The gate allows a maximum absolute decline of 0.02 in Recall@5 and faithfulness. [Comparison methodology](docs/gemini-repair/CROSS_VERSION_COMPARISON.md)
 
-## Release status · 27 November 2026
+## Release status · 8 December 2026
 
-**Public demo:** Render serves application `732f3fc`. Its release acceptance passed 29 live checks, including real Gemini Q&A, page citations, follow-ups, isolation and deletion. **Local candidate:** application `390096d`, qualification record `38eae4c`, Linux/AMD64 Node **24.22.3**, shared Zstandard **1.6.0**, UID **65532**. It has not been deployed.
+**Public demo:** Render serves application `732f3fc`. Its release acceptance passed 29 live checks, including real Gemini Q&A, page citations, follow-ups, isolation and deletion. The 7 December maintenance run detected three High package findings in the deployed image. [Deployed image and acceptance](docs/publication/WORKSPACE_RELEASE.md) · [Maintenance run](https://github.com/abhi0874/DocRAG/actions/runs/47875361012)
 
-**Release blocked.** The verified signed Alpine package still supplies OpenSSL `3.5.9-r1`. CVE-2026-107494 and CVE-2026-124709 remain open despite zero findings in the Alpine image scan. The source review found no application QUIC listener or client. Qualification requires a supported patched package, verification of the linked library, and new image and CI evidence. [Candidate digest and security gates](docker/qualification/QUALIFICATION.md) · [Deployed image and acceptance](docs/publication/WORKSPACE_RELEASE.md)
+**Local candidate:** The Linux/AMD64 image runs as UID `65532` with Node **24.22.3**, OpenSSL **3.5.10** and shared Zstandard **1.6.0**. The signed package, linkage, scan and local HTTP checks passed. Hosted CI, image publication and production acceptance are pending. [Candidate digest and release gates](docker/qualification/QUALIFICATION.md)
